@@ -1,0 +1,29 @@
+.seo-hero { padding: clamp(52px, 7vw, 96px) 0; background: var(--surface); }
+.seo-hero h1 { max-width: 1050px; margin: 0 0 28px; color: var(--deep-violet); font: 400 clamp(2.6rem, 5.5vw, 5rem)/1 var(--display); overflow-wrap: anywhere; }
+.seo-hero p { max-width: 850px; font-size: clamp(1.25rem, 2.3vw, 1.9rem); line-height: 1.35; }
+.seo-breadcrumbs { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 34px; font-size: 1rem; }
+.seo-breadcrumbs a, .seo-copy a, .seo-context-link a, .seo-byline a, .seo-aside a { text-decoration: underline; text-underline-offset: 4px; }
+.seo-breadcrumbs a:focus-visible, .seo-copy a:focus-visible { border-radius: 3px; }
+.seo-copy { padding-block: 48px 72px; }
+.seo-copy section { max-width: 1040px; margin-block: 40px 60px; }
+.seo-copy h2 { max-width: 1000px; margin: 0 0 22px; font: 400 clamp(2rem, 3.5vw, 3.4rem)/1.05 var(--display); color: var(--deep-violet); overflow-wrap: anywhere; }
+.seo-copy h3 { margin: 0 0 12px; font-size: 1.65rem; line-height: 1.15; }
+.seo-copy p, .seo-copy li { font-size: 1.2rem; line-height: 1.5; }
+.seo-copy li + li { margin-top: 12px; }
+.seo-copy .case-grid { margin-top: 24px; }
+.seo-copy .callout p { font-size: 1.15rem; }
+.seo-faq details { border-top: 1px solid var(--line); padding-block: 22px; }
+.seo-faq details:last-child { border-bottom: 1px solid var(--line); }
+.seo-faq summary { font-size: 1.4rem; line-height: 1.3; cursor: pointer; padding-right: 16px; }
+.seo-faq details p { max-width: 900px; margin-bottom: 0; }
+.seo-context-link { margin-top: 24px; font-size: 1.125rem; line-height: 1.5; }
+.seo-byline { margin: 18px 0; font-size: 1.125rem; }
+.seo-aside { margin-top: 20px; font-size: 1.1rem; }
+.seo-proof-list { padding-left: 1.2em; }
+.seo-proof-list li { overflow-wrap: anywhere; }
+@media(max-width:520px) {
+  .seo-hero h1 { font-size: 2.65rem; }
+  .seo-copy { padding-top: 20px; }
+  .seo-copy section { margin-block: 32px 44px; }
+  .seo-copy .case-grid { grid-template-columns: 1fr; }
+}

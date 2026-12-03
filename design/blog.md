@@ -24,11 +24,14 @@ The topic labels describe the imported content; the source posts are not rewritt
 python -m pip install -r requirements-blog.txt
 python scripts/sync_blog.py
 python scripts/build_blog.py
-python -m unittest discover -s scripts -p test_blog.py
+python -m unittest discover -s scripts -p 'test_*.py'
 python scripts/check_site.py --assets
+python scripts/check_seo.py
 ```
 
 Use `python scripts/sync_blog.py --backfill` for a complete public archive scan, or `--retag` to recompute topics. `--offline-tags` selects the non-model fallback for an offline development check. The full model is cached under `.cache/blog-model`, outside the published site and Git history.
+
+The final build stage calls `scripts/seo_site.py`: canonical metadata comes from CNAME, author identity links to `/about/`, archive pagination has distinct metadata, and pages containing only external attachments are noindex but remain accessible. Source post bodies are not rewritten. The generated sitemap includes all indexable HTML pages. This stage also creates the owner profile and mentoring page from the reviewed content in the script and `content/seo.json`; it does not invent prices, reviews or edit dates.
 
 References:
 - https://docs.github.com/en/billing/concepts/product-billing/github-actions

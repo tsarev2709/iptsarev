@@ -198,6 +198,8 @@ def build():
         s=r['source'];item=ET.SubElement(ch,'item')
         for key,value in [('title',plain_title(s)),('link',ORIGIN+f'/blog/{s["id"]}/'),('guid',s['url']),('pubDate',format_datetime(datetime.fromisoformat(s['date']))),('description',s['html'])]:ET.SubElement(item,key).text=value
     (BLOG/'feed.xml').write_bytes(ET.tostring(rss,encoding='utf8',xml_declaration=True))
+    from seo_site import apply_seo
+    apply_seo(records)
     print(json.dumps({'posts':len(ordered),'html_pages':len(rendered),'topics':len(TOPICS),'home_ids':[r['source']['id'] for r in homeposts]},ensure_ascii=False))
 
 if __name__=='__main__':build()

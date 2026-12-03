@@ -39,7 +39,7 @@ jobs:
       - name: Install blog dependencies
         run: python -m pip install -r requirements-blog.txt
       - name: Test archive parsing and safe rendering
-        run: python -m unittest discover -s scripts -p 'test_blog.py'
+        run: python -m unittest discover -s scripts -p 'test_*.py'
       - name: Refresh public Telegram posts and assign topics
         id: telegram
         continue-on-error: true
@@ -54,12 +54,14 @@ jobs:
       - name: Vendor the approved Anix images
         run: bash scripts/prepare-assets.sh
       - name: Check pages and local links
-        run: python3 scripts/check_site.py --assets
+        run: |
+          python3 scripts/check_site.py --assets
+          python3 scripts/check_seo.py
       - name: Preserve the updated archive and generated pages
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add content/telegram site/blog site/assets/blog site/index.html site/sitemap.xml site/robots.txt
+          git add content/telegram site/blog site/assets/blog site/about site/mentoring site/index.html site/pharma/index.html site/medtech/index.html site/roadmap-options/index.html site/sitemap.xml site/robots.txt
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh Telegram blog and automatic topics'
             git push origin HEAD:main
