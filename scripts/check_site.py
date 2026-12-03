@@ -6,7 +6,7 @@ from urllib.parse import urlsplit, unquote
 import argparse
 
 ROOT = Path(__file__).resolve().parents[1] / "site"
-PAGES = [ROOT / "index.html", ROOT / "pharma/index.html", ROOT / "medtech/index.html", ROOT / "roadmap-options/index.html"]
+PAGES = sorted(ROOT.rglob('index.html'))
 EXPECTED_IMAGES = {"portrait.webp", "theatre.webp", "speaking.webp", "scientist.webp", "hemotech.webp", "mosfarma.webp"}
 
 class Links(HTMLParser):
@@ -32,7 +32,7 @@ class Links(HTMLParser):
             self.title = True
         if tag == "h1":
             self.h1 += 1
-        if tag == "img" and not attr.get("alt"):
+        if tag == "img" and "alt" not in attr:
             self.images_missing_alt += 1
 
 parser = argparse.ArgumentParser()

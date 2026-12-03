@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "channel": "tsarev_startup",
+  "posts": [
+    {
+      "source": {
+        "id": 138,
+        "date": "2026-01-14T16:18:22+00:00",
+        "url": "https://t.me/tsarev_startup/138",
+        "text": "Ловите, кайфуйте, я пока не смотрел и пока не знаю, когда смотреть\nНо кайфаните там за меня, дорогие",
+        "html": "Ловите, кайфуйте, я пока не смотрел и пока не знаю, когда смотреть<br>Но кайфаните там за меня, дорогие",
+        "media_types": [],
+        "forwarded": "",
+        "images": []
+      },
+      "editorial": {
+        "tags": [
+          "notes"
+        ],
+        "method": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "version": "semantic-v3-7851f0d862",
+        "text_fingerprint": "ba85ed7ab92c8822f87b2fd4e9566f0ed60de3ddae80fc25139a31b53ee4d198",
+        "scores": {
+          "notes": 0.26,
+          "sales": 0.096,
+          "creative": 0.082
+        }
+      }
+    },
+    {
+      "source": {
+        "id": 139,
+        "date": "2026-01-14T16:18:23+00:00",
+        "url": "https://t.me/tsarev_startup/139",
+        "text": "Внезапный дэп дроп🔥\n\nА мы тут были в гостях у креаторов из SCG и нежданно-негаданно записали новый выпуск подкаста!\n\nОбсудили с выпускниками Бизнес-школы ВСЁ о совместной магистратуре БШ МФТИ и Сбера:\n🔘как поступить на программу\n🔘преимущества, сложности и подводные камни обучения\n🔘что даёт магистратура после выпуска\n🔘кому подойдёт обучение\n\nАбитуриенты и бакалавры, велком смотреть подкаст «Вот это инсайт!»:\n\n➡️ VK\n➡️ Яндекс.Музыка\n➡️ YouTube\n\nБегом подписываться! И поддержите нас лайками :)",
+        "html": "<b>Внезапный <s>дэп</s> дроп</b><i><b>🔥</b></i><br><br><blockquote>А мы тут были в гостях у креаторов из <a href=\"https://t.me/shanti_cg\" target=\"_blank\" rel=\"noopener noreferrer\">SCG </a>и нежданно-негаданно записали новый выпуск подкаста!</blockquote><br><br>Обсудили с выпускниками Бизнес-школы ВСЁ о <b>совместной магистратуре БШ МФТИ и Сбера</b>:<br><i><b>🔘</b></i>как поступить на программу<br><i><b>🔘</b></i>преимущества, сложности и подводные камни обучения<br><i><b>🔘</b></i>что даёт магистратура после выпуска<br><i><b>🔘</b></i>кому подойдёт обучение<br><br>Абитуриенты и бакалавры, велком смотреть подкаст <b>«Вот это инсайт!»</b>:<br><br><i><b>➡️</b></i> <a href=\"https://vk.com/video-204334252_456239334\" target=\"_blank\" rel=\"noopener noreferrer\">VK</a><br><i><b>➡️</b></i> <a href=\"https://music.yandex.ru/album/39827234?utm_source=web&amp;amp;utm_medium=copy_link\" target=\"_blank\" rel=\"noopener noreferrer\">Яндекс.Музыка</a><br><i><b>➡️</b></i> <a href=\"https://youtu.be/2ZXDWdyE_00?si=gpchCfi85K2NrQnp\" target=\"_blank\" rel=\"noopener noreferrer\">YouTube</a><br><br><i>Бегом подписываться! И поддержите нас лайками :)</i>",
+        "media_types": [
+          "photo"
+        ],
+        "forwarded": "Forwarded from Бизнес-школа МФТИ",
+        "images": [
+          {
+            "path": "assets/blog/139-1-6b0ad3f1e720.webp",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      "editorial": {
+        "tags": [
+          "business"
+        ],
+        "method": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "version": "semantic-v3-7851f0d862",
+        "text_fingerprint": "355789485f796bd9048846caac8228ea512dfc0ceac2e6716a4b7c094ecb95b2",
+        "scores": {
+          "business": 0.408,
+          "brand": 0.363,
+          "ai": 0.32
+        }
+      }
+    },
+    {
+      "source": {
+        "id": 140,
+        "date": "2026-01-26T14:16:06+00:00",
+        "url": "https://t.me/tsarev_startup/140",
+        "text": "Я решил тоже узнать, как чатгпт воспринимает наше общение, какие у нас отношения, вот что получилось",
+        "html": "Я решил тоже узнать, как чатгпт воспринимает наше общение, какие у нас отношения, вот что получилось",
+        "media_types": [
+          "photo"
+        ],
+        "forwarded": "",
+        "images": [
+          {
+            "path": "assets/blog/140-1-b30863774292.webp",
+            "width": 533,
+            "height": 800
+          }
+        ]
+      },
+      "editorial": {
+        "tags": [
+          "ai"
+        ],
+        "method": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "version": "semantic-v3-7851f0d862",
+        "text_fingerprint": "55f758f816a8704aef266e9e14bb728bf48c89b518a44218744c8e5745d1da83",
+        "scores": {
+          "ai": 0.342,
+          "team": 0.318,
+          "brand": 0.314
+        }
+      }
+    }
+  ]
+}

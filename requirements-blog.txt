@@ -1,0 +1,2 @@
+fastembed==0.9.1
+Pillow==12.0.0

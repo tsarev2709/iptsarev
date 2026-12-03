@@ -1,2 +1,4 @@
 site/assets/*.webp
 !site/assets/brand-portrait.webp
+.cache/
+__pycache__/
