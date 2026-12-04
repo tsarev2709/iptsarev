@@ -87,7 +87,7 @@ def save_page(relative,html):
     if not dest.exists() or dest.read_text(encoding='utf8')!=html:dest.write_text(html,encoding='utf8')
 
 def bottom():
-    return '<section class="blog-bottom"><div class="container"><div><h2>Хочешь обсудить своё дело?</h2><p>Напиши мне. Буду рад поговорить.</p></div><a class="button" href="https://t.me/tsarev2709" target="_blank" rel="noopener noreferrer">Давай созвонимся</a></div></section>'
+    return '<section class="blog-bottom"><div class="container"><div><h2>Хочешь обсудить своё дело?</h2><p>Напиши мне. Буду рад поговорить.</p></div><a class="button" href="mailto:tsarev@phystech.edu">Давай созвонимся</a></div></section>'
 
 def topic_archive(records,topic,page,header,footer,featured=None):
     if topic:

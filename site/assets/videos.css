@@ -1,8 +1,18 @@
 .video-section { background: var(--surface); }
 .video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
 .video-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
-.video-player { position: relative; width: 100%; min-width: 0; aspect-ratio: 16 / 9; min-height: 202px; background: var(--ink); border-bottom: 2px solid var(--ink); }
+.video-player { position: relative; width: 100%; min-width: 0; aspect-ratio: 16 / 9; min-height: 250px; background: var(--ink); border-bottom: 2px solid var(--ink); }
 .video-player iframe { display: block; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-placeholder { min-height: 246px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; color: var(--paper); text-align: center; }
+.video-placeholder[hidden] { display: none; }
+.video-placeholder p { margin: 0; font-size: 1rem; line-height: 1.35; }
+.video-placeholder a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.video-load { display: inline-flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; padding: 12px 16px; border: 2px solid var(--turquoise, #18d1db); border-radius: 14px; background: #18d1db; color: var(--ink); font: 400 1.0625rem/1.2 var(--body); cursor: pointer; }
+.video-load svg { width: 22px; height: 22px; flex-shrink: 0; fill: currentColor; }
+.video-load:hover { background: var(--paper); }
+.video-load:focus-visible, .video-unload:focus-visible { outline: 3px solid #ec8013; outline-offset: 4px; }
+.video-unload { align-self: flex-start; margin: 16px 0 0; padding: 0; border: 0; background: none; color: var(--ink); font: 400 1rem/1.35 var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.video-unload[hidden] { display: none; }
 .video-card-copy { display: flex; flex-direction: column; flex: 1; padding: 25px 28px 28px; }
 .video-meta { margin: 0 0 10px; color: var(--muted); font-size: 1rem; }
 .video-card h3 { margin: 0 0 12px; color: var(--ink); font: 400 clamp(1.5rem, 2vw, 1.875rem)/1.12 var(--body); }

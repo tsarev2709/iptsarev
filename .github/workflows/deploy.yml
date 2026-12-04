@@ -51,6 +51,8 @@ jobs:
         run: python scripts/sync_blog.py
       - name: Build the blog from the last good archive
         run: python scripts/build_blog.py
+      - name: Check on-demand video players
+        run: node scripts/check_video_privacy.cjs
       - name: Vendor the approved Anix images
         run: bash scripts/prepare-assets.sh
       - name: Check pages and local links
@@ -61,7 +63,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add content/telegram site/blog site/assets/blog site/about site/mentoring site/index.html site/pharma/index.html site/medtech/index.html site/roadmap-options/index.html site/sitemap.xml site/robots.txt
+          git add content/telegram site/blog site/assets/blog site/about site/mentoring site/privacy site/consultations site/index.html site/pharma/index.html site/medtech/index.html site/roadmap-options/index.html site/sitemap.xml site/robots.txt
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh Telegram blog and automatic topics'
             git push origin HEAD:main
