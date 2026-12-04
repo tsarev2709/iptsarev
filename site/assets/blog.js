@@ -52,10 +52,13 @@
     if (mod >= 11 && mod <= 14) return 'публикаций';
     return n % 10 === 1 ? 'публикация' : n % 10 >= 2 && n % 10 <= 4 ? 'публикации' : 'публикаций';
   }
+  function normalizeSearch(value) {
+    return value.toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
   function render() {
     if (!posts) return;
-    const needle = query.trim().toLocaleLowerCase('ru-RU');
-    const filtered = posts.filter(p => (!topic || p.topics.some(t => t.id === topic)) && (!needle || p.searchText.includes(needle)));
+    const needle = normalizeSearch(query);
+    const filtered = posts.filter(p => (!topic || p.topics.some(t => t.id === topic)) && (!needle || normalizeSearch(p.searchText).includes(needle)));
     if (start >= filtered.length) start = 0;
     grid.replaceChildren(...filtered.slice(start, start + limit).map(card));
     if (!filtered.length) grid.append(node('p', 'blog-empty', 'Таких постов не нашлось. Попробуй другую тему или слово.'));

@@ -27,3 +27,20 @@
   .seo-copy section { margin-block: 32px 44px; }
   .seo-copy .case-grid { grid-template-columns: 1fr; }
 }
+
+.guide-summary { margin: 24px 0 36px; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+.guide-summary h2, .guide-practice h2, .guide-original-title { margin: 0 0 18px; color: var(--deep-violet); font: 400 clamp(1.9rem, 3.2vw, 2.7rem)/1.1 var(--display); overflow-wrap: anywhere; }
+.guide-summary p, .guide-practice p, .guide-practice li { font-size: 1.2rem; line-height: 1.5; }
+.guide-summary .guide-updated { margin: 0 0 14px; font-size: .95rem; }
+.guide-jumps { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 22px; font-size: 1.05rem; }
+.guide-jumps a, .guide-consultation a { text-decoration: underline; text-underline-offset: 4px; }
+.guide-original-title { margin-top: 36px; font-size: 1.9rem; }
+.guide-practice { margin-top: 40px; padding-top: 34px; border-top: 1px solid var(--line); }
+.guide-practice ol { padding-left: 1.5em; }
+.guide-practice li + li { margin-top: 16px; }
+.guide-boundary { padding-left: 20px; border-left: 3px solid var(--deep-violet); }
+.guide-consultation { margin-top: 30px; padding: 24px; border-radius: 20px; background: var(--surface); }
+.guide-consultation h3 { margin: 0 0 16px; font: 400 1.8rem/1.15 var(--display); }
+.guide-consultation a { font-size: 1.15rem; }
+.blog-guide-related .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media(max-width:540px) { .blog-guide-related .blog-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -8,6 +8,7 @@ from html import escape
 from html.parser import HTMLParser
 import json,re,xml.etree.ElementTree as ET
 from blog_source import ROOT,read_archive
+from blog_guides import guide_for
 from legal_site import build_legal_pages
 
 SITE=ROOT/'site'
@@ -63,6 +64,9 @@ def metadata(relative,parsed,record=None):
         if page>1:description+=f' Страница {page}.'
     if record:
         source=record['source']
+        guide=guide_for(source)
+        if guide:
+            title=guide['title']+' — Андрей Царёв';description=guide['description']
         if attachment_only(source):
             title=f'Публикация №{source["id"]} из Telegram — Андрей Царёв'
             description='Публикация с вложением из канала «Царёв про стартаперство». Вложение и обсуждение доступны в Telegram.'
@@ -87,6 +91,8 @@ def schema_graph(origin,relative,meta,parsed,record=None):
             'description':meta['description'],'datePublished':s['date'],
             'mainEntityOfPage':{'@id':page['@id']},'isAccessibleForFree':True,
             'inLanguage':'ru','isBasedOn':s['url'],'publisher':{'@id':pid}}
+        guide=guide_for(s)
+        if guide:article['dateModified']=guide['updatedOn']
         if not s.get('forwarded'):article['author']={'@type':'Person','@id':pid,'name':CONFIG['person']['name'],'url':origin+'/about/'}
         else:article['creditText']=s['forwarded']
         if s.get('images'):article['image']=[origin+'/'+im['path'] for im in s['images']]
@@ -127,10 +133,12 @@ def build_reference_pages(records):
     footer=re.search(r'<footer class="footer">[\s\S]*?</footer>',main)[0]
     build_legal_pages(SITE,new_page,header,footer)
     publications=re.findall(r'<a class="publication"[^>]*href="([^"]+)"[\s\S]*?<strong>([\s\S]*?)</strong>[\s\S]*?</a>',main)
+    practice_links=''.join(f'<li><a href="../blog/{item["postId"]}/">{escape(item["label"])}</a></li>' for item in CONFIG.get('readingPaths',[]) if item['postId'] in records and guide_for(records[item['postId']]['source']))
+    practice_links='<p>Примеры того, как я разбираю предпринимательские задачи:</p><ul>'+practice_links+'</ul>' if practice_links else ''
     papers=''.join(f'<li><a href="{escape(url,quote=True)}" target="_blank" rel="noopener noreferrer">{title}</a></li>' for url,title in publications)
     about=f'''<section class="seo-hero"><div class="container"><nav class="seo-breadcrumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span>Обо мне</span></nav><h1>Андрей Викторович Царёв</h1><p>Предприниматель, бизнес-трекер и ментор. Сооснователь и продуктовый директор Anix.</p><p>Помогаю основателям и специалистам разбирать решения, проверять гипотезы и двигаться к своему делу.</p></div></section>
     <div class="container seo-copy"><section aria-labelledby="experience"><h2 id="experience">Мой опыт</h2><ul><li><strong>Anix.</strong> Соединяю продуктовую стратегию, R&amp;D, режиссуру и предпринимательство. <a href="https://studio.anix-ai.pro/andrey-tsarev/">Мой профиль в Anix Studio</a>.</li><li><strong>Бизнес-трекинг.</strong> Окончил школу трекеров МФТИ. Работал с командами в акселераторах: от научной разработки и выбора сегментов до продуктовых гипотез и первых разговоров с рынком.</li><li><strong>Наука.</strong> Пять лет работал учёным в молекулярной биофизике. На главной собраны пять научных публикаций о структурных исследованиях белков и антимикробных пептидов.</li><li><strong>Театр «Точка».</strong> Авторская, актёрская и режиссёрская работа. Семь лет преподавал драматургию.</li></ul></section>
-    <section aria-labelledby="practice"><h2 id="practice">С чем ко мне приходят</h2><p>Выбрать приоритет из нескольких направлений, проверить идею, подготовиться к первым продажам, договориться с партнёром или начать свой проект параллельно с наймом.</p><p>Важная часть работы — найти действие, которое ты сможешь попробовать на практике, и разобраться с тем, что мешает его сделать.</p><a class="button button-primary" href="../mentoring/">Как устроено менторство</a></section>
+    <section aria-labelledby="practice"><h2 id="practice">С чем ко мне приходят</h2><p>Выбрать приоритет из нескольких направлений, проверить идею, подготовиться к первым продажам, договориться с партнёром или начать свой проект параллельно с наймом.</p><p>Важная часть работы — найти действие, которое ты сможешь попробовать на практике, и разобраться с тем, что мешает его сделать.</p>{practice_links}<a class="button button-primary" href="../mentoring/">Как устроено менторство</a></section>
     <section aria-labelledby="papers"><h2 id="papers">Научные публикации</h2><ul class="seo-proof-list">{papers}</ul></section>
     <section aria-labelledby="profiles"><h2 id="profiles">Где меня найти</h2><ul><li><a href="https://t.me/tsarev2709">Telegram для личного сообщения</a></li><li><a href="https://t.me/tsarev_startup">Канал «Царёв про стартаперство»</a> и <a href="../blog/">архив заметок на сайте</a></li><li><a href="https://www.youtube.com/@tsarev2709">YouTube</a>, <a href="https://vk.com/tsarev2709">ВКонтакте</a></li></ul></section></div>'''
     faq=''.join(f'<details id="{item["id"]}"><summary>{escape(item["question"])}</summary><p>{escape(item["answer"])}</p></details>' for item in CONFIG['faq'])
@@ -169,7 +177,7 @@ def update_page(path,origin,records):
         if not record['source'].get('forwarded'):head=set_meta(head,'author',CONFIG['person']['name'])
         else:head=re.sub(r'<meta\b[^>]*\bname=["\']author["\'][^>]*>','',head,flags=re.I)
     head=re.sub(r'<link\b[^>]*\bhref=["\'][^"\']*assets/seo\.css[^"\']*["\'][^>]*>','',head,flags=re.I)
-    head+=f'<link rel="stylesheet" href="{home}assets/seo.css">'
+    head+=f'<link rel="stylesheet" href="{home}assets/seo.css?v=20261204">'
     head=re.sub(r'<link\b[^>]*\bhref=["\'][^"\']*assets/legal\.css[^"\']*["\'][^>]*>','',head,flags=re.I)
     head+=f'<link rel="stylesheet" href="{home}assets/legal.css?v=20261204">'
     head=re.sub(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>[\s\S]*?</script>','',head,flags=re.I)
@@ -201,6 +209,9 @@ def apply_seo(records=None):
     root=ET.Element('{'+ns+'}urlset')
     for url in urls:
         entry=ET.SubElement(root,'{'+ns+'}url');ET.SubElement(entry,'{'+ns+'}loc').text=url
+        match=re.fullmatch(re.escape(origin)+r'/blog/(\d+)/',url)
+        guide=guide_for(records[int(match[1])]['source']) if match and int(match[1]) in records else None
+        if guide:ET.SubElement(entry,'{'+ns+'}lastmod').text=guide['updatedOn']
     (SITE/'sitemap.xml').write_bytes(ET.tostring(root,encoding='utf-8',xml_declaration=True))
     (SITE/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {origin}/sitemap.xml\n',encoding='utf8')
     print(json.dumps({'seo_pages':len(urls),'origin':origin,'reference_pages':['about/','mentoring/']},ensure_ascii=False))

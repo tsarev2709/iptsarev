@@ -6,13 +6,14 @@ from html import escape
 import json,math,re,xml.etree.ElementTree as ET
 from blog_source import ROOT,read_archive,write_json,Parser
 from blog_tags import TOPICS
+from blog_guides import GUIDES, guide_for, guide_title, guide_excerpt, guide_search_text, guide_blocks
 
 SITE=ROOT/'site';BLOG=SITE/'blog';PAGE_SIZE=12
 DOMAIN=(SITE/'CNAME').read_text(encoding='utf8').strip()
 ORIGIN='https://'+DOMAIN
 MAIN=SITE/'index.html'
 START='<!-- BLOG_LATEST_START -->';END='<!-- BLOG_LATEST_END -->'
-ASSET_VERSION='20261203'
+ASSET_VERSION='20261204'
 
 def display_date(value):
     d=datetime.fromisoformat(value).astimezone(timezone(timedelta(hours=3)))
@@ -45,10 +46,10 @@ def excerpt(source,limit=230):
 def post_meta(record):
     source=record['source']
     tags=[key for key in record['editorial']['tags'] if key in TOPICS] or ['notes']
-    return {'id':source['id'],'date':source['date'],'title':plain_title(source),'excerpt':excerpt(source),
+    return {'id':source['id'],'date':source['date'],'title':guide_title(source,plain_title(source)),'excerpt':guide_excerpt(source,excerpt(source)),
             'topics':[{'id':key,'label':TOPICS[key]['label']} for key in tags],
             'image':source.get('images',[None])[0] if source.get('images') else None,
-            'searchText':source['text'].casefold()}
+            'searchText':guide_search_text(source)}
 
 def tags_html(record,home='',links=False):
     items=[]
@@ -64,8 +65,8 @@ def card(record,home):
     photo=''
     if images:
         im=images[0];photo=f'<a class="blog-card-image" href="{url}" tabindex="-1" aria-hidden="true"><img src="{home}{im["path"]}" width="{im["width"]}" height="{im["height"]}" alt="" loading="lazy"></a>'
-    desc=excerpt(source)
-    return f'''<article class="blog-card">{photo}<div class="blog-card-meta"><time datetime="{escape(source['date'])}">{display_date(source['date'])}</time></div>{tags_html(record)}<h3><a href="{url}">{escape(plain_title(source))}</a></h3>{'<p>'+escape(desc)+'</p>' if desc else ''}<a class="blog-read" href="{url}">Читать на сайте</a></article>'''
+    desc=guide_excerpt(source,excerpt(source))
+    return f'''<article class="blog-card">{photo}<div class="blog-card-meta"><time datetime="{escape(source['date'])}">{display_date(source['date'])}</time></div>{tags_html(record)}<h3><a href="{url}">{escape(guide_title(source,plain_title(source)))}</a></h3>{'<p>'+escape(desc)+'</p>' if desc else ''}<a class="blog-read" href="{url}">Читать на сайте</a></article>'''
 
 def rewrite_links(fragment,home):
     def href(match):
@@ -100,7 +101,7 @@ def topic_archive(records,topic,page,header,footer,featured=None):
     selection=''
     if featured is not None and not topic and page==1:
         s=featured['source']
-        selection=f'''<div class="blog-featured" data-blog-featured><div><div class="blog-card-meta">С чего начать · {display_date(s['date'])}</div><h2>{escape(plain_title(s))}</h2></div><div><p>{escape(excerpt(s,205))}</p><a class="blog-read" href="{blogbase}{s['id']}/">Читать публикацию</a></div></div>'''
+        selection=f'''<div class="blog-featured" data-blog-featured><div><div class="blog-card-meta">С чего начать · {display_date(s['date'])}</div><h2>{escape(guide_title(s,plain_title(s)))}</h2></div><div><p>{escape(guide_excerpt(s,excerpt(s,205),205))}</p><a class="blog-read" href="{blogbase}{s['id']}/">Читать публикацию</a></div></div>'''
     filters=[f'<a class="blog-tag" data-blog-topic="" aria-current="{str(not topic).lower()}" href="{blogbase}">Все темы</a>']
     for key,t in TOPICS.items():
         filters.append(f'<a class="blog-tag" data-blog-topic="{key}" aria-current="{str(topic==key).lower()}" href="{blogbase}topics/{key}/">{escape(t["label"])}</a>')
@@ -131,12 +132,18 @@ def article(record,records,header,footer):
     attachment=''
     if other or ('photo' in s['media_types'] and not images):attachment=f'<div class="blog-attachment">В публикации есть вложение. <a href="{s["url"]}" target="_blank" rel="noopener noreferrer">Открыть его в Telegram</a></div>'
     forwarded=f'<p class="blog-forwarded">{escape(s["forwarded"])}</p>' if s.get('forwarded') else ''
+    guide=guide_for(s);summary,practice=guide_blocks(s)
     tags=set(record['editorial']['tags'])
     related=sorted((r for r in records if r['source']['id']!=ident and tags.intersection(r['editorial']['tags'])),key=lambda r:len(tags.intersection(r['editorial']['tags'])),reverse=True)[:3]
+    if guide:
+        chosen=[next((r for r in records if r['source']['id']==i and not r['source'].get('forwarded')),None) for i in guide.get('relatedIds',[])]
+        chosen=[r for r in chosen if r]
+        related=chosen
     recommendations='<section class="blog-related"><div class="container"><h2>Ещё по теме</h2><div class="blog-grid">'+''.join(card(r,home) for r in related)+'</div></div></section>' if related else ''
-    body=f'''<div class="container"><nav class="blog-breadcrumbs" aria-label="Хлебные крошки"><a href="{home}">Главная</a><a href="../">Блог</a><span>Публикация</span></nav><header class="blog-post-header"><div class="blog-card-meta"><time datetime="{s['date']}">{display_date(s['date'])}</time></div><h1 class="blog-post-title">{escape(plain_title(s))}</h1>{tags_html(record,home,True)}<a class="blog-original" href="{s['url']}" target="_blank" rel="noopener noreferrer">Оригинал и обсуждение в Telegram</a></header><div class="blog-post-layout"><article class="blog-article">{forwarded}{media}{attachment}<div class="blog-post-copy">{body_without_title(s)}</div><div class="blog-post-source">Источник: <a href="{s['url']}" target="_blank" rel="noopener noreferrer">«Царёв про стартаперство»</a>. Текст публикации сохранён.</div></article><aside class="blog-post-aside"><h2>Продолжим разговор?</h2><p>Если хочешь посоветоваться о своём бизнесе или проекте — напиши мне.</p><a class="button" href="https://t.me/tsarev2709" target="_blank" rel="noopener noreferrer">Написать Андрею</a></aside></div></div>{recommendations}{bottom()}'''
+    if guide:recommendations=recommendations.replace('class="blog-related"','class="blog-related blog-guide-related"',1)
+    body=f'''<div class="container"><nav class="blog-breadcrumbs" aria-label="Хлебные крошки"><a href="{home}">Главная</a><a href="../">Блог</a><span>Публикация</span></nav><header class="blog-post-header"><div class="blog-card-meta"><time datetime="{s['date']}">{display_date(s['date'])}</time></div><h1 class="blog-post-title">{escape(guide_title(s,plain_title(s)))}</h1>{tags_html(record,home,True)}<a class="blog-original" href="{s['url']}" target="_blank" rel="noopener noreferrer">Оригинал и обсуждение в Telegram</a></header><div class="blog-post-layout"><article class="blog-article">{summary}{forwarded}{media}{attachment}<div class="blog-post-copy">{body_without_title(s)}</div><div class="blog-post-source">Источник: <a href="{s['url']}" target="_blank" rel="noopener noreferrer">«Царёв про стартаперство»</a>. Текст публикации сохранён.</div>{practice}</article><aside class="blog-post-aside"><h2>Продолжим разговор?</h2><p>Если хочешь посоветоваться о своём бизнесе или проекте — напиши мне.</p><a class="button" href="https://t.me/tsarev2709" target="_blank" rel="noopener noreferrer">Написать Андрею</a></aside></div></div>{recommendations}{bottom()}'''
     ld={'@context':'https://schema.org','@type':'BlogPosting','headline':plain_title(s),'datePublished':s['date'],'author':{'@type':'Person','name':'Андрей Царёв','url':ORIGIN+'/'},'mainEntityOfPage':ORIGIN+f'/blog/{ident}/','isAccessibleForFree':True,'inLanguage':'ru','isBasedOn':s['url']}
-    save_page(relative,layout(body,plain_title(s)+' — Андрей Царёв',excerpt(s,165) or plain_title(s),relative,header,footer,ld))
+    save_page(relative,layout(body,guide_title(s,plain_title(s))+' — Андрей Царёв',guide_excerpt(s,excerpt(s,165) or plain_title(s),165),relative,header,footer,ld))
     return relative
 
 def add_navigation():
@@ -166,7 +173,7 @@ def build():
     header=re.search(r'<header class="site-header">[\s\S]*?</header>',source)[0]
     header=header.replace('href="./blog/"','href="./blog/" aria-current="page"')
     footer=re.search(r'<footer class="footer">[\s\S]*?</footer>',source)[0]
-    featured=next((r for r in ordered if r['source']['id']==202),ordered[0])
+    featured=next((r for r in ordered if r['source']['id']==GUIDES.get('featuredPostId',148) and guide_for(r['source'])),ordered[0])
     rendered=set()
     for page in range(1,math.ceil(len(ordered)/PAGE_SIZE)+1):rendered.add(topic_archive(ordered,None,page,header,footer,featured))
     for topic in TOPICS:
