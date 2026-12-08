@@ -10,6 +10,7 @@ import json,re,xml.etree.ElementTree as ET
 from blog_source import ROOT,read_archive
 from blog_guides import guide_for
 from legal_site import build_legal_pages
+from open_self_site import build_open_self_pages, schema_nodes as open_self_schema_nodes
 
 SITE=ROOT/'site'
 CONFIG=json.loads((ROOT/'content/seo.json').read_text(encoding='utf8'))
@@ -97,6 +98,8 @@ def schema_graph(origin,relative,meta,parsed,record=None):
         else:article['creditText']=s['forwarded']
         if s.get('images'):article['image']=[origin+'/'+im['path'] for im in s['images']]
         nodes.append(article);page['mainEntity']={'@id':aid}
+    nodes.extend(open_self_schema_nodes(origin,relative))
+    if relative=='open-self/index.html':page['mainEntity']={'@id':url+'#calendar'}
     nodes.append(page)
     if relative!='index.html':
         items=[{'@type':'ListItem','position':1,'name':'Главная','item':origin+'/'}]
@@ -112,7 +115,7 @@ def local_home(relative):
 def footer_links(text,home):
     def update(match):
         content=re.sub(r'<a\b[^>]*\bdata-seo-link=["\'][^"\']+["\'][^>]*>[\s\S]*?</a>','',match[2])
-        content+=f'<a data-seo-link="mentoring" href="{home}mentoring/">Менторство</a><a data-seo-link="about" href="{home}about/">Обо мне</a><a data-seo-link="privacy" href="{home}privacy/">Персональные данные</a><a data-seo-link="consultations" href="{home}consultations/">О консультациях</a><a data-seo-link="email" href="mailto:tsarev@phystech.edu">tsarev@phystech.edu</a>'
+        content+=f'<a data-seo-link="open-self" href="{home}open-self/">Открыть себя</a><a data-seo-link="mentoring" href="{home}mentoring/">Менторство</a><a data-seo-link="about" href="{home}about/">Обо мне</a><a data-seo-link="privacy" href="{home}privacy/">Персональные данные</a><a data-seo-link="consultations" href="{home}consultations/">О консультациях</a><a data-seo-link="email" href="mailto:tsarev@phystech.edu">tsarev@phystech.edu</a>'
         return match[1]+content+match[3]
     return re.sub(r'(<nav class="footer-links"[^>]*>)([\s\S]*?)(</nav>)',update,text)
 
@@ -132,6 +135,7 @@ def build_reference_pages(records):
     header=re.search(r'<header class="site-header">[\s\S]*?</header>',main)[0]
     footer=re.search(r'<footer class="footer">[\s\S]*?</footer>',main)[0]
     build_legal_pages(SITE,new_page,header,footer)
+    build_open_self_pages(SITE,header,footer)
     publications=re.findall(r'<a class="publication"[^>]*href="([^"]+)"[\s\S]*?<strong>([\s\S]*?)</strong>[\s\S]*?</a>',main)
     practice_links=''.join(f'<li><a href="../blog/{item["postId"]}/">{escape(item["label"])}</a></li>' for item in CONFIG.get('readingPaths',[]) if item['postId'] in records and guide_for(records[item['postId']]['source']))
     practice_links='<p>Примеры того, как я разбираю предпринимательские задачи:</p><ul>'+practice_links+'</ul>' if practice_links else ''
@@ -217,3 +221,4 @@ def apply_seo(records=None):
     print(json.dumps({'seo_pages':len(urls),'origin':origin,'reference_pages':['about/','mentoring/']},ensure_ascii=False))
 
 if __name__=='__main__':apply_seo()
+
