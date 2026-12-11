@@ -172,7 +172,7 @@
         "media_types": [
           "photo"
         ],
-        "forwarded": "Forwarded from ANIX | Аникс – студия ИИ-анимации",
+        "forwarded": "Forwarded from",
         "images": [
           {
             "path": "assets/blog/188-1-76d34d412b5b.webp",
@@ -183,12 +183,12 @@
       },
       "editorial": {
         "tags": [
-          "team",
-          "sales"
+          "sales",
+          "team"
         ],
-        "method": "editorial-review",
+        "method": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
         "version": "semantic-v3-7851f0d862",
-        "text_fingerprint": "d1e4400b8f58f124d3cde301af2da1b05fa2b03f2ea5071d845f8c6c8b0ea7f9",
+        "text_fingerprint": "84421ad26383bb79d198c40ffb911292fc8be9e234c1699e1611df4348ab8859",
         "scores": {
           "sales": 0.55,
           "team": 0.517,
