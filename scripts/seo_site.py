@@ -80,7 +80,9 @@ def schema_graph(origin,relative,meta,parsed,record=None):
     page={'@type':'WebPage','@id':url+'#webpage','url':url,'name':meta['title'],
           'description':meta['description'],'inLanguage':'ru','isPartOf':{'@id':wid}}
     if relative in ['index.html','about/index.html']:page['mainEntity']={'@id':pid}
-    if relative=='about/index.html':page['@type']='ProfilePage'
+    if relative=='about/index.html':
+        page['@type']='ProfilePage'
+        nodes[0]['subjectOf']=[{'@type':'WebPage','url':item['url']} for item in CONFIG['press']]
     if relative=='mentoring/index.html':
         page['mainEntity']={'@id':url+'#service'}
         nodes.append({'@type':'Service','@id':url+'#service','url':url,
@@ -140,13 +142,15 @@ def build_reference_pages(records):
     practice_links=''.join(f'<li><a href="../blog/{item["postId"]}/">{escape(item["label"])}</a></li>' for item in CONFIG.get('readingPaths',[]) if item['postId'] in records and guide_for(records[item['postId']]['source']))
     practice_links='<p>Примеры того, как я разбираю предпринимательские задачи:</p><ul>'+practice_links+'</ul>' if practice_links else ''
     papers=''.join(f'<li><a href="{escape(url,quote=True)}" target="_blank" rel="noopener noreferrer">{title}</a></li>' for url,title in publications)
+    press=''.join(f'<li><strong>{escape(item["label"])}</strong> · <a href="{escape(item["url"],quote=True)}">{escape(item["text"])}</a></li>' for item in CONFIG['press'])
     about=f'''<section class="seo-hero"><div class="container"><nav class="seo-breadcrumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span>Обо мне</span></nav><h1>Андрей Викторович Царёв</h1><p>Предприниматель, бизнес-трекер и ментор. Сооснователь и продуктовый директор Anix.</p><p>Помогаю основателям и специалистам разбирать решения, проверять гипотезы и двигаться к своему делу.</p></div></section>
     <div class="container seo-copy"><section aria-labelledby="experience"><h2 id="experience">Мой опыт</h2><ul><li><strong>Anix.</strong> Соединяю продуктовую стратегию, R&amp;D, режиссуру и предпринимательство. <a href="https://studio.anix-ai.pro/andrey-tsarev/">Мой профиль в Anix Studio</a>.</li><li><strong>Бизнес-трекинг.</strong> Окончил школу трекеров МФТИ. Работал с командами в акселераторах: от научной разработки и выбора сегментов до продуктовых гипотез и первых разговоров с рынком.</li><li><strong>Наука.</strong> Пять лет работал учёным в молекулярной биофизике. На главной собраны пять научных публикаций о структурных исследованиях белков и антимикробных пептидов.</li><li><strong>Театр «Точка».</strong> Авторская, актёрская и режиссёрская работа. Семь лет преподавал драматургию.</li></ul></section>
+    <section aria-labelledby="press"><h2 id="press">Обо мне и Anix</h2><ul>{press}</ul></section>
     <section aria-labelledby="practice"><h2 id="practice">С чем ко мне приходят</h2><p>Выбрать приоритет из нескольких направлений, проверить идею, подготовиться к первым продажам, договориться с партнёром или начать свой проект параллельно с наймом.</p><p>Важная часть работы — найти действие, которое ты сможешь попробовать на практике, и разобраться с тем, что мешает его сделать.</p>{practice_links}<a class="button button-primary" href="../mentoring/">Как устроено менторство</a></section>
     <section aria-labelledby="papers"><h2 id="papers">Научные публикации</h2><ul class="seo-proof-list">{papers}</ul></section>
     <section aria-labelledby="profiles"><h2 id="profiles">Где меня найти</h2><ul><li><a href="https://t.me/tsarev2709">Telegram для личного сообщения</a></li><li><a href="https://t.me/tsarev_startup">Канал «Царёв про стартаперство»</a> и <a href="../blog/">архив заметок на сайте</a></li><li><a href="https://www.youtube.com/@tsarev2709">YouTube</a>, <a href="https://vk.com/tsarev2709">ВКонтакте</a></li></ul></section></div>'''
     faq=''.join(f'<details id="{item["id"]}"><summary>{escape(item["question"])}</summary><p>{escape(item["answer"])}</p></details>' for item in CONFIG['faq'])
-    selected=[item for item in CONFIG.get('readingPaths',[]) if item['postId'] in records and not records[item['postId']]['source'].get('forwarded')]
+    selected=[item for item in CONFIG.get('readingPaths',[]) if item['postId'] in records and guide_for(records[item['postId']]['source'])]
     reading='<p>Что почитать по своей задаче:</p><ul>'+''.join(f'<li><a href="../blog/{item["postId"]}/">{escape(item["label"])}</a></li>' for item in selected)+'</ul>' if selected else ''
     mentoring=f'''<section class="seo-hero"><div class="container"><nav class="seo-breadcrumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span>Менторство</span></nav><h1>Менторство для стартапов и своего проекта</h1><p>Разберём, куда ты хочешь прийти, что сейчас важнее и какой шаг получится проверить на практике.</p><p>Индивидуальная работа с Андреем Царёвым — предпринимателем, бизнес-трекером и сооснователем Anix.</p><div class="actions"><a class="button button-primary" href="mailto:tsarev@phystech.edu">Давай созвонимся</a><a class="button button-secondary" href="../about/">Мой опыт</a></div></div></section>
     <div class="container seo-copy"><section aria-labelledby="clients"><h2 id="clients">С кем я работаю</h2><ul><li>Ты ведёшь проект или бизнес и выбираешь, во что вложить время.</li><li>Умеешь собирать продукт или прототип и хочешь понять, кому он нужен.</li><li>Зарабатываешь на своём навыке и ищешь следующий шаг: новую цену, группы или другой формат.</li><li>Работаешь в найме и хочешь попробовать своё дело.</li></ul><p>Мне важно, чтобы ты учился на практике и пробовал шаги между встречами.</p></section>
@@ -216,6 +220,8 @@ def apply_seo(records=None):
         match=re.fullmatch(re.escape(origin)+r'/blog/(\d+)/',url)
         guide=guide_for(records[int(match[1])]['source']) if match and int(match[1]) in records else None
         if guide:ET.SubElement(entry,'{'+ns+'}lastmod').text=guide['updatedOn']
+        elif url in (origin+'/about/',origin+'/mentoring/',origin+'/blog/'):
+            ET.SubElement(entry,'{'+ns+'}lastmod').text='2026-12-16'
     (SITE/'sitemap.xml').write_bytes(ET.tostring(root,encoding='utf-8',xml_declaration=True))
     (SITE/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {origin}/sitemap.xml\n',encoding='utf8')
     print(json.dumps({'seo_pages':len(urls),'origin':origin,'reference_pages':['about/','mentoring/']},ensure_ascii=False))

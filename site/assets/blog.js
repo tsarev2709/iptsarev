@@ -65,6 +65,7 @@
     status.textContent = `${filtered.length} ${plural(filtered.length)}`;
     chips.forEach(c => c.setAttribute('aria-current', String(c.dataset.blogTopic === topic)));
     more.hidden = start + limit >= filtered.length;
+    pagination.hidden = !!needle || topic !== (root.dataset.topic || '') || start !== (Number(root.dataset.page || 1) - 1) * pageSize || limit > pageSize;
     if (featured) featured.hidden = !!topic || !!needle || start > 0;
   }
   function updateURL() {
@@ -78,7 +79,6 @@
       const response = await fetch(new URL('posts.json', base), {cache:'no-cache'});
       if (!response.ok) throw new Error('Archive unavailable');
       const data = await response.json(); posts = data.posts;
-      pagination.hidden = true;
       render();
     } catch {
       // Static HTML, original Telegram links and ordinary pagination remain available.

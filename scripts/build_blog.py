@@ -6,7 +6,7 @@ from html import escape
 import json,math,re,xml.etree.ElementTree as ET
 from blog_source import ROOT,read_archive,write_json,Parser
 from blog_tags import TOPICS
-from blog_guides import GUIDES, guide_for, guide_title, guide_excerpt, guide_search_text, guide_blocks
+from blog_guides import GUIDES, guide_for, guide_title, guide_excerpt, guide_search_text, guide_blocks, photo_description
 
 SITE=ROOT/'site';BLOG=SITE/'blog';PAGE_SIZE=12
 DOMAIN=(SITE/'CNAME').read_text(encoding='utf8').strip()
@@ -81,7 +81,8 @@ def layout(body,title,description,relative,header,footer,ld=None):
     canonical=ORIGIN+'/'+str(Path(relative).parent).replace('\\','/').strip('.')+'/'
     canonical=canonical.replace(ORIGIN+'//',ORIGIN+'/')
     schema=f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("</","<\\/")}</script>' if ld else ''
-    return f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8e67fe"><title>{escape(title)}</title><meta name="description" content="{escape(description,quote=True)}"><link rel="canonical" href="{canonical}"><link rel="icon" type="image/svg+xml" href="{home}assets/favicon.svg"><link rel="preload" href="{home}assets/fonts/neocyr.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="{home}assets/fonts/athelas-regular.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="{home}assets/site.css"><link rel="stylesheet" href="{home}assets/blog.css?v={ASSET_VERSION}"><link rel="alternate" type="application/rss+xml" title="Царёв про стартаперство" href="{home}blog/feed.xml"><meta property="og:type" content="{'article' if ld else 'website'}"><meta property="og:title" content="{escape(title,quote=True)}"><meta property="og:description" content="{escape(description,quote=True)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{ORIGIN}/assets/approved/portrait.webp">{schema}</head><body class="blog-page"><a class="skip" href="#main">К содержанию</a>{rewrite_links(header,home)}<main id="main">{body}</main>{rewrite_links(footer,home)}<script src="{home}assets/site.js" defer></script><script src="{home}assets/blog.js?v={ASSET_VERSION}" defer></script></body></html>'''
+    version='20261216' if 'data-blog-catalog' in body else ASSET_VERSION
+    return f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8e67fe"><title>{escape(title)}</title><meta name="description" content="{escape(description,quote=True)}"><link rel="canonical" href="{canonical}"><link rel="icon" type="image/svg+xml" href="{home}assets/favicon.svg"><link rel="preload" href="{home}assets/fonts/neocyr.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="{home}assets/fonts/athelas-regular.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="{home}assets/site.css"><link rel="stylesheet" href="{home}assets/blog.css?v={version}"><link rel="alternate" type="application/rss+xml" title="Царёв про стартаперство" href="{home}blog/feed.xml"><meta property="og:type" content="{'article' if ld else 'website'}"><meta property="og:title" content="{escape(title,quote=True)}"><meta property="og:description" content="{escape(description,quote=True)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{ORIGIN}/assets/approved/portrait.webp">{schema}</head><body class="blog-page"><a class="skip" href="#main">К содержанию</a>{rewrite_links(header,home)}<main id="main">{body}</main>{rewrite_links(footer,home)}<script src="{home}assets/site.js" defer></script><script src="{home}assets/blog.js?v={version}" defer></script></body></html>'''
 
 def save_page(relative,html):
     dest=SITE/relative;dest.parent.mkdir(parents=True,exist_ok=True)
@@ -102,6 +103,13 @@ def topic_archive(records,topic,page,header,footer,featured=None):
     if featured is not None and not topic and page==1:
         s=featured['source']
         selection=f'''<div class="blog-featured" data-blog-featured><div><div class="blog-card-meta">С чего начать · {display_date(s['date'])}</div><h2>{escape(guide_title(s,plain_title(s)))}</h2></div><div><p>{escape(guide_excerpt(s,excerpt(s,205),205))}</p><a class="blog-read" href="{blogbase}{s['id']}/">Читать публикацию</a></div></div>'''
+        # Links to the selected originals stay visible without the search script.
+        from seo_site import CONFIG
+        available={r['source']['id'] for r in records if guide_for(r['source'])}
+        links=''.join(f'<li><a href="{blogbase}{item["postId"]}/">{escape(item["label"])}</a></li>'
+                      for item in CONFIG.get('readingPaths',[]) if item['postId'] in available)
+        if links:
+            selection=f'<nav class="blog-featured blog-guides" data-blog-featured aria-label="Практические разборы"><div><h2>С чего начать</h2><p>Выбери, что хочешь проверить в своём проекте.</p></div><ol>{links}</ol></nav>'
     filters=[f'<a class="blog-tag" data-blog-topic="" aria-current="{str(not topic).lower()}" href="{blogbase}">Все темы</a>']
     for key,t in TOPICS.items():
         filters.append(f'<a class="blog-tag" data-blog-topic="{key}" aria-current="{str(topic==key).lower()}" href="{blogbase}topics/{key}/">{escape(t["label"])}</a>')
@@ -110,6 +118,10 @@ def topic_archive(records,topic,page,header,footer,featured=None):
     if page>1:pagination+=f'<a class="button button-secondary" href="{base+(f"page/{page-1}/" if page>2 else "")}">Предыдущие</a>'
     pagination+=f'<span>Страница {page} из {pages}</span>'
     if page<pages:pagination+=f'<a class="button button-primary" href="{base}page/{page+1}/">Следующие</a>'
+    if pages>1:
+        numbers=''.join(f'<a href="{base if n==1 else base+"page/"+str(n)+"/"}" aria-label="Страница {n}">{n}</a>'
+                        if n!=page else f'<span aria-current="page">{n}</span>' for n in range(1,pages+1))
+        pagination+=f'<div class="blog-numbers">{numbers}</div>'
     body=hero+f'''<section class="blog-content"><div class="container" data-blog-catalog data-blog-base="{blogbase}" data-topic="{topic or ''}" data-page="{page}">{selection}<div class="blog-tools"><h2>Публикации</h2><label><span class="blog-search-label">Поиск по всем постам</span><input class="blog-search" data-blog-search type="search" placeholder="Найти пост" aria-label="Поиск по всем постам"></label></div><nav class="blog-tags" aria-label="Темы публикаций">{''.join(filters)}</nav><p class="blog-count blog-search-status" data-blog-status aria-live="polite">{publication_count(len(records))}</p><div class="blog-grid" data-blog-grid>{''.join(card(r,home) for r in visible) or '<p class="blog-empty">Публикации скоро появятся.</p>'}</div><nav class="blog-pagination" data-blog-pagination aria-label="Страницы архива">{pagination}</nav><button class="button blog-load-more" data-blog-more type="button" hidden>Показать ещё</button></div></section>'''+bottom()
     save_page(relative,layout(body,('Блог' if not topic else label)+' — Андрей Царёв',f'Публикации Андрея Царёва из Telegram. {label}: опыт предпринимательства, проекты, решения и новые идеи.',relative,header,footer))
     return relative
@@ -126,7 +138,8 @@ def body_without_title(source):
 
 def article(record,records,header,footer):
     s=record['source'];ident=s['id'];relative=f'blog/{ident}/index.html';home='../../'
-    images=''.join(f'<figure><img src="{home}{im["path"]}" width="{im["width"]}" height="{im["height"]}" alt="Изображение из публикации Андрея Царёва" loading="lazy"></figure>' for im in s.get('images',[]))
+    caption=escape(photo_description(s) or 'Изображение из публикации Андрея Царёва',quote=True)
+    images=''.join(f'<figure><img src="{home}{im["path"]}" width="{im["width"]}" height="{im["height"]}" alt="{caption}" loading="lazy"></figure>' for im in s.get('images',[]))
     media=f'<div class="blog-media">{images}</div>' if images else ''
     other=set(s['media_types'])-{'photo'}
     attachment=''
