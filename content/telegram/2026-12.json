@@ -161,6 +161,32 @@
           "product": 0.501
         }
       }
+    },
+    {
+      "source": {
+        "id": 213,
+        "date": "2026-12-21T17:41:06+00:00",
+        "url": "https://t.me/tsarev_startup/213",
+        "text": "Если я буду делать по одному рилсу в неделю, то у меня будет 365 рилсов через 365 недель",
+        "html": "Если я буду делать по одному рилсу в неделю, то у меня будет 365 рилсов через 365 недель",
+        "media_types": [],
+        "forwarded": "",
+        "images": []
+      },
+      "editorial": {
+        "tags": [
+          "brand",
+          "focus"
+        ],
+        "method": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "version": "semantic-v3-7851f0d862",
+        "text_fingerprint": "d7010a6508f5a37913cfeed95b9abba802ca79465aeada51585a9f9baca3cb22",
+        "scores": {
+          "focus": 0.215,
+          "brand": 0.181,
+          "team": 0.089
+        }
+      }
     }
   ]
 }
