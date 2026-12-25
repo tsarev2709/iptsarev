@@ -187,6 +187,31 @@
           "team": 0.089
         }
       }
+    },
+    {
+      "source": {
+        "id": 214,
+        "date": "2026-12-25T17:46:51+00:00",
+        "url": "https://t.me/tsarev_startup/214",
+        "text": "Никто не ожидал, что в новом сериале Гарри Поттер поступит на Слизерин...\n\n\n\n\n\n\n\n\n\n\nКак хорошо, что это не так",
+        "html": "Никто не ожидал, что в новом сериале Гарри Поттер поступит на Слизерин...<br><br><br><br><br><br><br><br><br><br><br>Как хорошо, что это не так",
+        "media_types": [],
+        "forwarded": "",
+        "images": []
+      },
+      "editorial": {
+        "tags": [
+          "notes"
+        ],
+        "method": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "version": "semantic-v3-7851f0d862",
+        "text_fingerprint": "a52ee89f6e20f9854e75dab14456e3eab00d62b0cb9a7e6f4b51360aab66a9cb",
+        "scores": {
+          "notes": 0.028,
+          "creative": 0.0,
+          "team": -0.009
+        }
+      }
     }
   ]
 }
