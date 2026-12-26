@@ -1,0 +1,18 @@
+.brand-card-emoji { display: block; width: 72px; height: 72px; object-fit: contain; }
+.card .brand-card-emoji + h3 { margin-top: 16px; }
+.brand-heading { display: flex; align-items: center; gap: 18px; }
+.brand-heading > span { min-width: 0; }
+.brand-heading-emoji { flex: none; display: block; width: 64px; height: 64px; object-fit: contain; }
+.brand-channel-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; column-gap: 18px; }
+.brand-channel-emoji { display: block; width: 64px; height: 64px; object-fit: contain; }
+.brand-channel-copy { min-width: 0; }
+.brand-button-emoji { flex: none; display: block; width: 28px; height: 28px; object-fit: contain; }
+@media (max-width: 820px) {
+  .brand-heading { gap: 12px; }
+  .brand-heading-emoji { width: 48px; height: 48px; }
+}
+@media (max-width: 520px) {
+  .brand-channel-card { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .brand-channel-emoji { width: 48px; height: 48px; }
+  .brand-heading-emoji { width: 40px; height: 40px; }
+}
