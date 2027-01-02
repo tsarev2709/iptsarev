@@ -223,7 +223,7 @@
         "media_types": [
           "photo"
         ],
-        "forwarded": "Forwarded from Творчество с Царёвым",
+        "forwarded": "Forwarded from",
         "images": [
           {
             "path": "assets/blog/215-1-7aa09594ee61.webp",
@@ -238,7 +238,7 @@
         ],
         "method": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
         "version": "semantic-v3-7851f0d862",
-        "text_fingerprint": "6a5e82891448d9e6648ed3e7c57300e48526a6eb99737e1dcdf596368a258ef2",
+        "text_fingerprint": "e02e248c58e75af461a7547659355a0b24cfbd423bd6e8d62fbef6065fa3a374",
         "scores": {
           "creative": 0.28,
           "notes": 0.238,
