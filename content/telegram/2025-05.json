@@ -139,7 +139,7 @@
         "media_types": [
           "photo"
         ],
-        "forwarded": "Forwarded from Анна Коваленко | Есть контакт!",
+        "forwarded": "Forwarded from Анна Коваленко",
         "images": [
           {
             "path": "assets/blog/53-1-5609a754c628.webp",
@@ -155,7 +155,7 @@
         ],
         "method": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
         "version": "semantic-v3-7851f0d862",
-        "text_fingerprint": "2f256a1ca50413bb92d8a356b3f4cd60dbeaa0c309eba4b503a6627dce0bccd0",
+        "text_fingerprint": "f88dccba0149d79d128d5545819db5b18c6ebccf94989d552f4d4a0bf4dad4a7",
         "scores": {
           "brand": 0.575,
           "product": 0.462,
